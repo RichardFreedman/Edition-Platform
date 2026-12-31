@@ -76,6 +76,9 @@ The first playback can take a moment while the instrument sounds load.
   [CRIM Intervals](https://github.com/HCDigitalScholarship/intervals)).
 - **Download PDF** makes a printable PDF of the full score at a standard page size.
   This happens in your browser and may take a few seconds for longer pieces.
+- **Open MEI with mei-friend** opens the encoding in [mei-friend](https://mei-friend.mdw.ac.at/),
+  a browser-based MEI editor, in a new tab. You can view the score and the MEI code side by side
+  and make changes there. Your edits stay in mei-friend; they don't change this archive.
 
 ## Tips and troubleshooting
 

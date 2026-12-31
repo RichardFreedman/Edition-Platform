@@ -49,6 +49,13 @@ layout: default
   <div class="work-actions">
     <a class="btn btn-primary" href="{{ site.baseurl }}/assets/mei/{{ page.mei_file }}" download>Download MEI</a>
     <button id="pdf-button" class="btn" type="button" disabled>Download PDF</button>
+    {% comment %}
+      mei-friend fetches the file itself (?file=<url>), so it needs the full public
+      URL. GitHub Pages serves assets with "Access-Control-Allow-Origin: *",
+      which mei-friend requires.
+    {% endcomment %}
+    {% capture mei_public_url %}{{ site.url }}{{ site.baseurl }}/assets/mei/{{ page.mei_file }}{% endcapture %}
+    <a class="btn" href="https://mei-friend.mdw.ac.at/?file={{ mei_public_url | url_encode }}" target="_blank" rel="noopener" title="View and edit this encoding in the mei-friend editor (opens in a new tab)">Open MEI with mei-friend</a>
   </div>
 
   <div class="citation">
