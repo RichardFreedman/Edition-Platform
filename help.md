@@ -18,18 +18,26 @@ how many pieces there are, and how many belong to each composer, corpus and numb
 
 The **Search the catalog** panel offers:
 
-- **Title or keyword**: type any word from a title, composer, editor or corpus.
+- **Title or keyword**: type any word from a title, composer, editor's name or corpus.
   Results update as you type. Accents don't matter: *bartok* finds *Bártok*.
   Several words narrow the results: *invention minor* finds pieces whose details contain both words.
-- **Composer**, **Editor**, **Number of voices** and **Corpus**: choose a value to limit the list.
-  The number after each option shows how many pieces have it.
+- **Composer**, **Corpus**, **Number of voices**, **Score editor** and **MEI editor**: choose a value
+  to limit the list. The number after each option shows how many pieces have it.
+  A piece can have several editors in each role; choosing one person finds every piece they
+  worked on in that role, alone or with others.
+
+- **Date**: drag the two handles of the slider, or type years in the boxes at either end, to
+  show pieces from a span of years. A piece counts if its date falls at least partly in the range,
+  so a piece dated *1540–1550* appears for *1545–1600*, and *ca. 1500* (treated as roughly
+  1490–1510) appears for *1505–1520*. Undated pieces are hidden once you narrow the range.
+  Click a century under **By century** to jump to it.
 
 All the filters work together. The line under the search panel shows how many pieces
 match (for example *Showing 12 of 47 pieces*). Use **Clear filters** to start again.
 
 ### Sorting
 
-Click a column heading in the catalog table (Title, Composer, Voices, Corpus or Editor)
+Click a column heading in the catalog table (Title, Composer, Voices, Corpus, Score editor or MEI editor)
 to sort by it. Click again to reverse the order. An arrow marks the sorted column.
 
 ### Sharing a search
@@ -45,8 +53,9 @@ Click a title in the catalog to open that piece's page.
 ### Catalog information
 
 The box at the top of the page shows all the information recorded for the piece:
-composer, title, editor, MEI file, number of voices and corpus. Click the composer, editor,
-number of voices or corpus to return to the catalog showing all pieces that share it.
+composer, title, score editor(s), MEI editor(s), MEI file, number of voices and corpus.
+Click a composer, editor, number of voices or corpus to return to the catalog showing all
+pieces that share it.
 A suggested citation for the piece appears below.
 
 ### Reading the score

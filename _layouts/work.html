@@ -4,6 +4,9 @@ layout: default
 
 {% assign record = site.data.metadata | where: "filename", page.mei_file | first %}
 {% assign catalog_url = '/' | relative_url %}
+{% assign facets = site.data.facets %}
+{% assign multi_fields = facets.multi_value_fields | default: "" %}
+{% assign labels = facets.labels %}
 
 <nav class="breadcrumb" aria-label="Breadcrumb">
   <a href="{{ catalog_url }}">Catalog</a>
@@ -24,17 +27,19 @@ layout: default
     {% for pair in record %}
       {% assign key = pair[0] %}
       {% assign value = pair[1] %}
-      {% case key %}
-        {% when "filename", "mei_file" %}{% assign label = "MEI file" %}
-        {% when "voices" %}{% assign label = "Number of voices" %}
-        {% else %}{% assign label = key | replace: "_", " " | capitalize %}
-      {% endcase %}
+      {% assign label = labels[key].one %}
+      {% unless label %}{% assign label = key | replace: "_", " " | capitalize %}{% endunless %}
+      {% if multi_fields contains key %}
+        {% assign items = value | split: ";" %}
+        {% if items.size > 1 %}{% assign label = labels[key].many | default: label %}{% endif %}
+      {% endif %}
       <div>
         <dt>{{ label }}</dt>
         <dd>
           {% if value == nil or value == "" %}<span class="muted">&mdash;</span>
           {% elsif key == "filename" or key == "mei_file" %}<a href="{{ site.baseurl }}/assets/mei/{{ page.mei_file }}" download>{{ value }}</a>
-          {% elsif key == "composer" or key == "editor" or key == "voices" or key == "corpus" %}<a href="{{ catalog_url }}?{{ key }}={{ value | url_encode }}" title="All pieces with this {{ label | downcase }}">{{ value }}</a>
+          {% elsif multi_fields contains key %}{% for item in items %}{% assign item = item | strip %}{% if item != "" %}<a class="name-item" href="{{ catalog_url }}?{{ key }}={{ item | url_encode }}" title="All pieces by this {{ labels[key].one | default: key | downcase | replace: 'mei ', 'MEI ' }}">{{ item }}</a>{% endif %}{% endfor %}
+          {% elsif key == "composer" or key == "voices" or key == "corpus" %}<a href="{{ catalog_url }}?{{ key }}={{ value | url_encode }}" title="All pieces with this {{ label | downcase }}">{{ value }}</a>
           {% else %}{{ value }}{% endif %}
         </dd>
       </div>
@@ -49,7 +54,7 @@ layout: default
   <div class="citation">
     <p class="citation-label">Cite this piece</p>
     <p>{% if page.composer and page.composer != "" %}{{ page.composer }}. {% endif %}&ldquo;{{ page.title | strip }}.&rdquo;
-      {% if page.editor and page.editor != "" %}Edited by {{ page.editor }}. {% endif %}In <em>{{ site.title }}</em>, edited by {{ site.project_editor }}. {{ site.project_year }}&ndash;.
+      {% for role in facets.editor_roles %}{% assign list_key = role | append: "_list" %}{% assign names = page[list_key] %}{% if names.size > 0 %}{{ facets.citation_phrases[role] | default: "Edited by" }} {% include name-list.html names=names %}. {% endif %}{% endfor %}In <em>{{ site.title }}</em>, edited by {{ site.project_editor }}. {{ site.project_year }}&ndash;.
       {{ site.url }}{{ page.url | relative_url }}.
       <a href="{{ '/about/' | relative_url }}#how-to-cite">More on citing</a></p>
   </div>

@@ -1,0 +1,145 @@
+{
+  "total": 47,
+  "separator": ";",
+  "multi_value_fields": [
+    "score_editor",
+    "mei_editor"
+  ],
+  "editor_roles": [
+    "score_editor",
+    "mei_editor"
+  ],
+  "editors_distinct": 4,
+  "citation_phrases": {
+    "score_editor": "Edited by",
+    "mei_editor": "MEI encoding by"
+  },
+  "labels": {
+    "composer": {
+      "one": "Composer",
+      "many": "Composers"
+    },
+    "title": {
+      "one": "Title",
+      "many": "Titles"
+    },
+    "score_editor": {
+      "one": "Score editor",
+      "many": "Score editors"
+    },
+    "mei_editor": {
+      "one": "MEI editor",
+      "many": "MEI editors"
+    },
+    "filename": {
+      "one": "MEI file",
+      "many": "MEI files"
+    },
+    "voices": {
+      "one": "Number of voices",
+      "many": "Number of voices"
+    },
+    "corpus": {
+      "one": "Corpus",
+      "many": "Corpora"
+    },
+    "date": {
+      "one": "Date",
+      "many": "Dates"
+    }
+  },
+  "fields": {
+    "composer": {
+      "values": [
+        {
+          "name": "Bach, Johann Sebastian",
+          "count": 15
+        },
+        {
+          "name": "Bártok, Béla",
+          "count": 20
+        },
+        {
+          "name": "Morley, Thomas",
+          "count": 12
+        }
+      ],
+      "distinct": 3,
+      "unspecified": 0
+    },
+    "corpus": {
+      "values": [
+        {
+          "name": "Contrapuntal Duos",
+          "count": 47
+        }
+      ],
+      "distinct": 1,
+      "unspecified": 0
+    },
+    "voices": {
+      "values": [
+        {
+          "name": "2",
+          "count": 47
+        }
+      ],
+      "distinct": 1,
+      "unspecified": 0
+    },
+    "score_editor": {
+      "values": [
+        {
+          "name": "Ramoneda, Pedro",
+          "count": 20
+        },
+        {
+          "name": "Schölkopf, Tobias",
+          "count": 15
+        },
+        {
+          "name": "Vierendeels, André",
+          "count": 12
+        }
+      ],
+      "distinct": 3,
+      "unspecified": 0
+    },
+    "mei_editor": {
+      "values": [
+        {
+          "name": "Freedman, Richard",
+          "count": 47
+        }
+      ],
+      "distinct": 1,
+      "unspecified": 0
+    }
+  },
+  "dates": {
+    "min": 1595,
+    "max": 1939,
+    "dated": 47,
+    "undated": 0,
+    "centuries": [
+      {
+        "name": "16th century",
+        "start": 1500,
+        "end": 1599,
+        "count": 12
+      },
+      {
+        "name": "18th century",
+        "start": 1700,
+        "end": 1799,
+        "count": 15
+      },
+      {
+        "name": "20th century",
+        "start": 1900,
+        "end": 1999,
+        "count": 20
+      }
+    ]
+  }
+}

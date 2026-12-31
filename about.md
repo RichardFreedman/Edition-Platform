@@ -24,11 +24,12 @@ For each piece you can:
 - read the score in your browser, at whatever size you like;
 - listen to a MIDI playback at an adjustable tempo;
 - download the MEI source file, or a PDF of the score;
-- see the catalog information for the piece: composer, title, editor, number of voices and corpus.
+- see the catalog information for the piece: composer, title, editors, number of voices and corpus.
 
 ## How it was made
 
-Each piece was encoded as an MEI file, prepared by the editor named on its page.
+Each piece credits its editors by role: the **score editor** prepared the edition of the music,
+and the **MEI editor** encoded it in MEI. A piece may have several people in either role.
 Catalog information for every piece is kept in one spreadsheet (a CSV file),
 and that spreadsheet drives the site: each row becomes a piece page, and the catalog,
 search filters and statistics on the home page are all built from it.
@@ -40,6 +41,26 @@ accounts. Everything happens in your browser:
 - [Verovio](https://www.verovio.org/) renders the MEI files as notation;
 - [html-midi-player](https://github.com/cifkao/html-midi-player) plays MIDI generated from the same files;
 - [jsPDF](https://github.com/parallax/jsPDF) and [svg2pdf.js](https://github.com/yWorks/svg2pdf.js) produce the downloadable PDFs.
+
+## Source of the metadata {#metadata-source}
+
+The catalog information for every piece (composer, title, score and MEI editors,
+filename, number of voices and corpus) is maintained in a shared Google Sheet,
+which anyone can view:
+
+> [View the metadata spreadsheet]({{ site.metadata_sheet_url }})
+
+Each time the site is rebuilt, the latest version of the sheet is downloaded,
+checked (for example, that every row has a matching MEI file), and saved to the
+project repository as
+[`_data/metadata.csv`]({{ site.repository_url }}/blob/dev/_data/metadata.csv).
+The website is built from that saved copy, so the repository's history records
+every change to the catalog. If the sheet ever fails these checks, the site keeps
+using the last good copy.
+
+You can also download the sheet directly as a
+[CSV file]({{ site.metadata_sheet_csv_url }}) for use in a spreadsheet program,
+or in Python with pandas: `pd.read_csv(url)`.
 
 ## Source code and data
 
@@ -59,9 +80,11 @@ To cite the edition as a whole:
 > {{ site.project_editor_inverted }}, ed. *{{ site.title }}*. {{ site.project_year }}–.
 > [{{ site_link }}]({{ site_link }}).
 
-To cite a single piece, give its composer, title and editor, then the edition. For example:
+To cite a single piece, give its composer, title and editors, then the edition. For example:
 
-> {{ works[0].composer }}. "{{ works[0].title | strip }}." Edited by {{ works[0].editor }}.
+{% assign ex_score = works[0].score_editor | split: ";" %}{% assign ex_mei = works[0].mei_editor | split: ";" %}
+> {{ works[0].composer }}. "{{ works[0].title | strip }}." Edited by {% include name-list.html names=ex_score %}.
+> MEI encoding by {% include name-list.html names=ex_mei %}.
 > In *{{ site.title }}*, edited by {{ site.project_editor }}. {{ site.project_year }}–.
 > {{ site_link }}works/{{ works[0].filename | split: '.' | first }}/.
 

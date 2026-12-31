@@ -2,12 +2,26 @@
 layout: default
 title: Catalog
 ---
+{% comment %}
+  Counts, labels and the list of editorial roles come from _data/facets.json,
+  written by scripts/generate_works.py from _data/metadata.csv.
+  Multi-value fields (several names separated by ";") are counted per person.
+{% endcomment %}
 {% assign works = site.data.metadata %}
+{% assign facets = site.data.facets %}
+{% assign labels = facets.labels %}
+{% assign roles = facets.editor_roles %}
 {% assign total = works.size %}
-{% assign by_composer = works | group_by: "composer" | sort: "name" %}
-{% assign by_corpus = works | group_by: "corpus" | sort: "name" %}
-{% assign by_voices = works | group_by: "voices" | sort: "name" %}
-{% assign by_editor = works | group_by: "editor" | sort: "name" %}
+{% assign f_composer = facets.fields.composer %}
+{% assign f_corpus = facets.fields.corpus %}
+{% assign dims = "composer,corpus,voices" | split: "," | concat: roles %}
+{% assign dates = facets.dates %}
+{% assign date_ranges = site.data.date_ranges %}
+{% if dates and dates.min %}{% assign has_dates = true %}{% else %}{% assign has_dates = false %}{% endif %}
+{% if has_dates %}
+  {% assign slider_min = dates.min | divided_by: 10 | times: 10 %}
+  {% assign slider_max = dates.max | plus: 9 | divided_by: 10 | times: 10 %}
+{% endif %}
 
 <div class="page-intro">
   <p class="eyebrow">Digital edition</p>
@@ -21,39 +35,59 @@ title: Catalog
 
   <div class="stat-cards">
     <div class="panel stat-card"><span class="stat-value">{{ total }}</span><span class="stat-label">Pieces</span></div>
-    <div class="panel stat-card"><span class="stat-value">{{ by_composer.size }}</span><span class="stat-label">Composers</span></div>
-    <div class="panel stat-card"><span class="stat-value">{{ by_corpus.size }}</span><span class="stat-label">{% if by_corpus.size == 1 %}Corpus{% else %}Corpora{% endif %}</span></div>
-    <div class="panel stat-card"><span class="stat-value">{{ by_editor.size }}</span><span class="stat-label">{% if by_editor.size == 1 %}Editor{% else %}Editors{% endif %}</span></div>
+    <div class="panel stat-card"><span class="stat-value">{{ f_composer.distinct }}</span><span class="stat-label">{% if f_composer.distinct == 1 %}Composer{% else %}Composers{% endif %}</span></div>
+    <div class="panel stat-card"><span class="stat-value">{{ f_corpus.distinct }}</span><span class="stat-label">{% if f_corpus.distinct == 1 %}Corpus{% else %}Corpora{% endif %}</span></div>
+    {% if has_dates %}<div class="panel stat-card"><span class="stat-value stat-value-range">{{ dates.min }}&ndash;{{ dates.max }}</span><span class="stat-label">Date range{% if dates.undated > 0 %} ({{ dates.undated }} undated){% endif %}</span></div>{% endif %}
+    <div class="panel stat-card"><span class="stat-value">{{ facets.editors_distinct }}</span><span class="stat-label">{% if facets.editors_distinct == 1 %}Editor{% else %}Editors{% endif %} (all roles)</span></div>
   </div>
 
   <div class="breakdowns">
-    {% assign dims = "composer|corpus|voices" | split: "|" %}
-    {% assign dim_labels = "By composer|By corpus|By number of voices" | split: "|" %}
     {% for dim in dims %}
-      {% case dim %}
-        {% when "composer" %}{% assign groups = by_composer %}
-        {% when "corpus" %}{% assign groups = by_corpus %}
-        {% when "voices" %}{% assign groups = by_voices %}
-      {% endcase %}
+      {% assign facet = facets.fields[dim] %}
+      {% if facet %}
       <div class="panel">
-        <h3>{{ dim_labels[forloop.index0] }}</h3>
+        <h3>By {{ labels[dim].one | default: dim | downcase | replace: "mei ", "MEI " }}</h3>
         <ul class="breakdown-list">
-          {% for g in groups %}
-            {% assign pct = g.size | times: 100.0 | divided_by: total %}
+          {% for g in facet.values %}
+            {% assign pct = g.count | times: 100.0 | divided_by: total %}
             <li>
               <button type="button" class="breakdown-item" data-filter="{{ dim }}" data-value="{{ g.name | escape }}"
                       title="Show only these pieces">
-                <span class="breakdown-name">{% if g.name == "" or g.name == nil %}<span class="muted">Not specified</span>{% elsif dim == "voices" %}{{ g.name }} voices{% else %}{{ g.name }}{% endif %}</span>
-                <span class="breakdown-count">{{ g.size }}</span>
+                <span class="breakdown-name">{% if dim == "voices" %}{{ g.name }} voices{% else %}{{ g.name }}{% endif %}</span>
+                <span class="breakdown-count">{{ g.count }}</span>
                 <span class="breakdown-bar" aria-hidden="true"><span style="width: {{ pct }}%"></span></span>
               </button>
             </li>
           {% endfor %}
+          {% if facet.unspecified > 0 %}
+            <li><span class="breakdown-item breakdown-static"><span class="breakdown-name muted">Not specified</span><span class="breakdown-count">{{ facet.unspecified }}</span></span></li>
+          {% endif %}
         </ul>
       </div>
+      {% endif %}
     {% endfor %}
+    {% if has_dates %}
+      <div class="panel">
+        <h3>By century</h3>
+        <ul class="breakdown-list">
+          {% for g in dates.centuries %}
+            {% assign pct = g.count | times: 100.0 | divided_by: total %}
+            <li>
+              <button type="button" class="breakdown-item" data-date-from="{{ g.start }}" data-date-to="{{ g.end }}" title="Show only these pieces">
+                <span class="breakdown-name">{{ g.name }}</span>
+                <span class="breakdown-count">{{ g.count }}</span>
+                <span class="breakdown-bar" aria-hidden="true"><span style="width: {{ pct }}%"></span></span>
+              </button>
+            </li>
+          {% endfor %}
+          {% if dates.undated > 0 %}
+            <li><span class="breakdown-item breakdown-static"><span class="breakdown-name muted">Undated</span><span class="breakdown-count">{{ dates.undated }}</span></span></li>
+          {% endif %}
+        </ul>
+      </div>
+    {% endif %}
   </div>
-  <p class="breakdown-hint">Select any entry above to filter the catalog.</p>
+  <p class="breakdown-hint">Select any entry above to filter the catalog. A piece with several editors in one role counts once for each.</p>
 </section>
 
 <!-- ============ Search ============ -->
@@ -66,37 +100,36 @@ title: Catalog
         <input type="search" id="filter-text" name="q" placeholder="e.g. Invention, canon, Morley…" autocomplete="off">
       </div>
 
-      <div class="field">
-        <label for="filter-composer">Composer</label>
-        <select id="filter-composer" name="composer">
-          <option value="">All composers</option>
-          {% for g in by_composer %}<option value="{{ g.name | escape }}">{{ g.name }} ({{ g.size }})</option>{% endfor %}
-        </select>
-      </div>
+      {% for dim in dims %}
+        {% assign facet = facets.fields[dim] %}
+        {% if facet %}
+        <div class="field">
+          <label for="filter-{{ dim }}">{{ labels[dim].one | default: dim }}</label>
+          <select id="filter-{{ dim }}" name="{{ dim }}" data-facet="{{ dim }}">
+            <option value="">{% case dim %}{% when "voices" %}Any{% when "corpus" %}All corpora{% else %}All {{ labels[dim].many | default: dim | downcase | replace: "mei ", "MEI " }}{% endcase %}</option>
+            {% for g in facet.values %}<option value="{{ g.name | escape }}">{{ g.name }}{% if dim == "voices" %} voices{% endif %} ({{ g.count }})</option>{% endfor %}
+          </select>
+        </div>
+        {% endif %}
+      {% endfor %}
 
-      <div class="field">
-        <label for="filter-editor">Editor</label>
-        <select id="filter-editor" name="editor">
-          <option value="">All editors</option>
-          {% for g in by_editor %}<option value="{{ g.name | escape }}">{{ g.name }} ({{ g.size }})</option>{% endfor %}
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="filter-voices">Number of voices</label>
-        <select id="filter-voices" name="voices">
-          <option value="">Any</option>
-          {% for g in by_voices %}<option value="{{ g.name | escape }}">{{ g.name }} voices ({{ g.size }})</option>{% endfor %}
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="filter-corpus">Corpus</label>
-        <select id="filter-corpus" name="corpus">
-          <option value="">All corpora</option>
-          {% for g in by_corpus %}<option value="{{ g.name | escape }}">{{ g.name }} ({{ g.size }})</option>{% endfor %}
-        </select>
-      </div>
+      {% if has_dates %}
+      <fieldset class="field field-wide date-filter" id="date-filter" data-min="{{ slider_min }}" data-max="{{ slider_max }}">
+        <legend>Date</legend>
+        <div class="date-inputs">
+          <label class="visually-hidden" for="date-from-num">From year</label>
+          <input type="number" id="date-from-num" min="{{ slider_min }}" max="{{ slider_max }}" value="{{ slider_min }}" inputmode="numeric">
+          <div class="range-slider">
+            <div class="range-track"><div class="range-fill" id="date-fill"></div></div>
+            <input type="range" id="date-from" min="{{ slider_min }}" max="{{ slider_max }}" step="1" value="{{ slider_min }}" aria-label="From year">
+            <input type="range" id="date-to" min="{{ slider_min }}" max="{{ slider_max }}" step="1" value="{{ slider_max }}" aria-label="To year">
+          </div>
+          <label class="visually-hidden" for="date-to-num">To year</label>
+          <input type="number" id="date-to-num" min="{{ slider_min }}" max="{{ slider_max }}" value="{{ slider_max }}" inputmode="numeric">
+        </div>
+        <p class="field-hint">Shows pieces whose date falls at least partly in this range. Undated pieces are hidden once the range is narrowed.</p>
+      </fieldset>
+      {% endif %}
     </div>
 
     <div class="search-footer">
@@ -107,31 +140,32 @@ title: Catalog
 </section>
 
 <!-- ============ Catalog table ============ -->
+{% if has_dates %}{% assign cols = "title,composer,date,voices,corpus" | split: "," | concat: roles %}{% else %}{% assign cols = "title,composer,voices,corpus" | split: "," | concat: roles %}{% endif %}
 <section aria-label="Catalog of works">
   <div class="panel table-wrap">
-    <table id="catalog" class="catalog-table">
+    <table id="catalog" class="catalog-table" data-multi-fields="{{ facets.multi_value_fields | join: ',' }}" data-separator="{{ facets.separator | default: ';' }}">
       <thead>
         <tr>
-          <th scope="col"><button type="button" class="sort-btn" data-sort="title">Title <span class="sort-icon" aria-hidden="true">&#8597;</span></button></th>
-          <th scope="col"><button type="button" class="sort-btn" data-sort="composer">Composer <span class="sort-icon" aria-hidden="true">&#8597;</span></button></th>
-          <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="voices">Voices <span class="sort-icon" aria-hidden="true">&#8597;</span></button></th>
-          <th scope="col"><button type="button" class="sort-btn" data-sort="corpus">Corpus <span class="sort-icon" aria-hidden="true">&#8597;</span></button></th>
-          <th scope="col"><button type="button" class="sort-btn" data-sort="editor">Editor <span class="sort-icon" aria-hidden="true">&#8597;</span></button></th>
+          {% for col in cols %}
+          <th scope="col"{% if col == "voices" %} class="num"{% endif %}><button type="button" class="sort-btn" data-sort="{{ col }}">{% if col == "voices" %}Voices{% else %}{{ labels[col].one | default: col }}{% endif %} <span class="sort-icon" aria-hidden="true">&#8597;</span></button></th>
+          {% endfor %}
         </tr>
       </thead>
       <tbody>
         {% for row in works %}
         {% assign slug = row.filename | split: '.' | first %}
-        <tr data-title="{{ row.title | escape }}" data-composer="{{ row.composer | escape }}" data-editor="{{ row.editor | escape }}"
-            data-voices="{{ row.voices | escape }}" data-corpus="{{ row.corpus | escape }}" data-filename="{{ row.filename | escape }}">
+        <tr {% for col in cols %}data-{{ col | replace: "_", "-" }}="{{ row[col] | escape }}" {% endfor %}data-filename="{{ row.filename | escape }}"{% assign dr = date_ranges[row.filename] %}{% if dr %} data-date-start="{{ dr.start }}" data-date-end="{{ dr.end }}" data-date-sort="{{ dr.start }}"{% endif %}>
           <td><a class="work-link" href="{{ site.baseurl }}/works/{{ slug }}/">{% if row.title and row.title != "" %}{{ row.title }}{% else %}<span class="muted">Untitled ({{ slug }})</span>{% endif %}</a></td>
           <td>{{ row.composer }}</td>
+          {% if has_dates %}<td class="nowrap">{{ row.date }}</td>{% endif %}
           <td class="num">{{ row.voices }}</td>
           <td>{% if row.corpus and row.corpus != "" %}<span class="tag">{{ row.corpus }}</span>{% endif %}</td>
-          <td>{{ row.editor }}</td>
+          {% for role in roles %}
+          <td>{% assign names = row[role] | split: ";" %}{% for n in names %}{% assign n = n | strip %}{% if n != "" %}<span class="name-item">{{ n }}</span>{% endif %}{% endfor %}</td>
+          {% endfor %}
         </tr>
         {% endfor %}
-        <tr class="empty-row" hidden><td colspan="5" class="empty-state">No pieces match these filters.</td></tr>
+        <tr class="empty-row" hidden><td colspan="{{ cols.size }}" class="empty-state">No pieces match these filters.</td></tr>
       </tbody>
     </table>
   </div>

@@ -154,6 +154,7 @@ section + section { margin-top: 2rem; }
   font-size: 2.2rem; font-weight: 600; line-height: 1.1; color: var(--accent);
 }
 .stat-label { color: var(--ink-muted); font-size: 0.9rem; }
+.stat-value-range { font-size: 1.6rem; white-space: nowrap; line-height: 1.4; }
 
 .breakdowns {
   display: grid; gap: 1rem;
@@ -176,7 +177,12 @@ section + section { margin-top: 2rem; }
   background: var(--surface-soft); overflow: hidden;
 }
 .breakdown-bar span { display: block; height: 100%; background: var(--sage); border-radius: 3px; }
+.breakdown-static { cursor: default; }
+.breakdown-static:hover { background: none; }
 .breakdown-hint { margin: 0.75rem 0 0; font-size: 0.85rem; color: var(--ink-muted); }
+.panel .breakdown-hint { margin-top: 0.6rem; }
+.name-item { display: block; }
+.catalog-table .name-item { white-space: nowrap; }
 
 /* ---------- Search ---------- */
 
@@ -190,18 +196,60 @@ section + section { margin-top: 2rem; }
   display: block; font-size: 0.85rem; font-weight: 600;
   color: var(--ink-muted); margin-bottom: 0.3rem;
 }
-.field input, .field select {
+.field input:not([type="range"]), .field select {
   width: 100%; font: inherit; color: var(--ink);
   background: var(--surface); border: 1px solid var(--border);
   border-radius: 6px; padding: 0.55rem 0.7rem;
 }
-.field input:focus, .field select:focus {
+.field input:not([type="range"]):focus, .field select:focus {
   outline: none; border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .field input[type="search"] { padding-left: 2.2rem;
   background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235a6572' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E") no-repeat 0.75rem center;
 }
+/* Date range: two overlapping range inputs plus number boxes */
+.date-filter { border: 0; padding: 0; margin: 0; min-width: 0; }
+.date-filter legend {
+  font-size: 0.85rem; font-weight: 600; color: var(--ink-muted);
+  padding: 0; margin-bottom: 0.3rem;
+}
+.date-inputs { display: flex; align-items: center; gap: 1rem; }
+.date-inputs input[type="number"] {
+  width: 6.5rem; flex: none; font-variant-numeric: tabular-nums; text-align: center;
+}
+.range-slider { position: relative; flex: 1; height: 20px; min-width: 160px; }
+.range-track {
+  position: absolute; left: 10px; right: 10px; top: 7px; height: 6px;
+  background: var(--surface-soft); border: 1px solid var(--border); border-radius: 3px;
+}
+.range-fill { position: absolute; top: -1px; bottom: -1px; background: var(--sage); border-radius: 3px; }
+.range-slider input[type="range"] {
+  position: absolute; left: 0; top: 0; width: 100%; height: 20px; margin: 0; padding: 0;
+  border: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none;
+}
+.range-slider input[type="range"]::-webkit-slider-runnable-track { background: none; height: 20px; border: 0; }
+.range-slider input[type="range"]::-moz-range-track { background: none; }
+.range-slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; pointer-events: auto; cursor: grab;
+  width: 20px; height: 20px; margin-top: 0; border-radius: 50%;
+  background: var(--surface); border: 2px solid var(--accent); box-shadow: var(--shadow);
+}
+.range-slider input[type="range"]::-moz-range-thumb {
+  pointer-events: auto; cursor: grab; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--surface); border: 2px solid var(--accent); box-shadow: var(--shadow);
+}
+.range-slider input[type="range"]:focus-visible { outline: none; }
+.range-slider input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--accent-soft); }
+.range-slider input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(--accent-soft); }
+.field-hint { margin: 0.4rem 0 0; font-size: 0.82rem; color: var(--ink-muted); }
+.nowrap { white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .date-inputs { flex-wrap: wrap; }
+  .range-slider { order: -1; flex-basis: 100%; }
+}
+
 .search-footer {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
   gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);

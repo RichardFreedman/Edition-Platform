@@ -30,6 +30,7 @@
       {{ site.title }} &middot; ed. {{ site.project_editor }} &middot;
       <a href="{{ '/about/' | relative_url }}#how-to-cite">How to cite</a> &middot;
       <a href="{{ site.repository_url }}">Source on GitHub</a> &middot;
+      {% if site.metadata_sheet_url %}<a href="{{ site.metadata_sheet_url }}">Metadata (Google Sheet)</a> &middot;{% endif %}
       Notation rendered with <a href="https://www.verovio.org/">Verovio</a>
     </div>
   </footer>

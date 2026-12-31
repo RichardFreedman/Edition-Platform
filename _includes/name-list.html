@@ -1,0 +1,17 @@
+{%- comment -%}
+  Joins an array of names as prose: "A", "A and B", "A, B, and C".
+  Names stored as "Surname, Given" are shown "Given Surname"
+  ("Ramoneda, Pedro" -> "Pedro Ramoneda").
+  Usage: {% include name-list.html names=page.score_editor_list %}
+{%- endcomment -%}
+{%- assign _names = include.names -%}
+{%- for raw in _names -%}
+  {%- assign n = raw | strip -%}
+  {%- if n contains "," -%}
+    {%- assign _surname = n | split: "," | first -%}
+    {%- assign _given = n | remove_first: _surname | remove_first: "," | strip -%}
+    {%- assign n = _given | append: " " | append: _surname | strip -%}
+  {%- endif -%}
+  {%- unless forloop.first -%}{%- if forloop.last -%}{%- if _names.size > 2 -%},{%- endif %} and {% else -%}, {% endif -%}{%- endunless -%}
+  {{- n -}}
+{%- endfor -%}

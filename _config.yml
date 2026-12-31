@@ -8,6 +8,12 @@ project_editor: "Richard Freedman"
 project_editor_inverted: "Freedman, Richard"
 project_year: "2026"
 
+# The catalog metadata is edited in this Google Sheet (view link, shown on the
+# About page) and pulled into _data/metadata.csv by scripts/sync_metadata.py
+# from its "Publish to web" CSV link on every build.
+metadata_sheet_url: "https://docs.google.com/spreadsheets/d/1MPYFy7T0IFvBrfE70wNAFg0QSBwkGGjozimWJHGdZIc/edit?usp=sharing"
+metadata_sheet_csv_url: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSn2reb67a4IGgxDM-iqxAQaEwzukE8QtJsR-hrf2bQdmu0wLPWAgktSLn1-zcejkB3tg8zdVhmJfP5/pub?output=csv"
+
 # Pages in the top navigation, in order.
 nav:
   - title: Catalog
