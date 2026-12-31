@@ -24,6 +24,8 @@ For each piece you can:
 - read the score in your browser, at whatever size you like;
 - listen to a MIDI playback at an adjustable tempo;
 - download the MEI source file, or a PDF of the score;
+- open the MEI file in [mei-friend](https://mei-friend.mdw.ac.at/), a browser-based MEI editor,
+  to explore the encoding alongside the notation;
 - see the catalog information for the piece: composer, title, editors, number of voices and corpus.
 
 ## How it was made
@@ -41,6 +43,10 @@ accounts. Everything happens in your browser:
 - [Verovio](https://www.verovio.org/) renders the MEI files as notation;
 - [html-midi-player](https://github.com/cifkao/html-midi-player) plays MIDI generated from the same files;
 - [jsPDF](https://github.com/parallax/jsPDF) and [svg2pdf.js](https://github.com/yWorks/svg2pdf.js) produce the downloadable PDFs.
+
+The **Open MEI with mei-friend** button on each piece page hands the file's public address to
+[mei-friend](https://mei-friend.mdw.ac.at/), developed at the mdw – University of Music and
+Performing Arts Vienna, which loads it directly from this site.
 
 ## Source of the metadata {#metadata-source}
 
