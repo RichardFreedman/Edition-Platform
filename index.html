@@ -1,0 +1,140 @@
+---
+layout: default
+title: Catalog
+---
+{% assign works = site.data.metadata %}
+{% assign total = works.size %}
+{% assign by_composer = works | group_by: "composer" | sort: "name" %}
+{% assign by_corpus = works | group_by: "corpus" | sort: "name" %}
+{% assign by_voices = works | group_by: "voices" | sort: "name" %}
+{% assign by_editor = works | group_by: "editor" | sort: "name" %}
+
+<div class="page-intro">
+  <p class="eyebrow">Digital edition</p>
+  <h1>{{ site.title }}</h1>
+  <p class="lede">{{ site.description }}. Browse, search, view and play encoded scores, or download the MEI source.</p>
+</div>
+
+<!-- ============ Corpus statistics ============ -->
+<section aria-labelledby="stats-heading">
+  <h2 id="stats-heading" class="visually-hidden">Corpus at a glance</h2>
+
+  <div class="stat-cards">
+    <div class="panel stat-card"><span class="stat-value">{{ total }}</span><span class="stat-label">Pieces</span></div>
+    <div class="panel stat-card"><span class="stat-value">{{ by_composer.size }}</span><span class="stat-label">Composers</span></div>
+    <div class="panel stat-card"><span class="stat-value">{{ by_corpus.size }}</span><span class="stat-label">{% if by_corpus.size == 1 %}Corpus{% else %}Corpora{% endif %}</span></div>
+    <div class="panel stat-card"><span class="stat-value">{{ by_editor.size }}</span><span class="stat-label">{% if by_editor.size == 1 %}Editor{% else %}Editors{% endif %}</span></div>
+  </div>
+
+  <div class="breakdowns">
+    {% assign dims = "composer|corpus|voices" | split: "|" %}
+    {% assign dim_labels = "By composer|By corpus|By number of voices" | split: "|" %}
+    {% for dim in dims %}
+      {% case dim %}
+        {% when "composer" %}{% assign groups = by_composer %}
+        {% when "corpus" %}{% assign groups = by_corpus %}
+        {% when "voices" %}{% assign groups = by_voices %}
+      {% endcase %}
+      <div class="panel">
+        <h3>{{ dim_labels[forloop.index0] }}</h3>
+        <ul class="breakdown-list">
+          {% for g in groups %}
+            {% assign pct = g.size | times: 100.0 | divided_by: total %}
+            <li>
+              <button type="button" class="breakdown-item" data-filter="{{ dim }}" data-value="{{ g.name | escape }}"
+                      title="Show only these pieces">
+                <span class="breakdown-name">{% if g.name == "" or g.name == nil %}<span class="muted">Not specified</span>{% elsif dim == "voices" %}{{ g.name }} voices{% else %}{{ g.name }}{% endif %}</span>
+                <span class="breakdown-count">{{ g.size }}</span>
+                <span class="breakdown-bar" aria-hidden="true"><span style="width: {{ pct }}%"></span></span>
+              </button>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+  </div>
+  <p class="breakdown-hint">Select any entry above to filter the catalog.</p>
+</section>
+
+<!-- ============ Search ============ -->
+<section aria-labelledby="search-heading">
+  <form class="panel" id="catalog-search" role="search" onsubmit="return false;">
+    <h2 id="search-heading">Search the catalog</h2>
+    <div class="search-grid">
+      <div class="field field-wide">
+        <label for="filter-text">Title or keyword</label>
+        <input type="search" id="filter-text" name="q" placeholder="e.g. Invention, canon, Morley…" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label for="filter-composer">Composer</label>
+        <select id="filter-composer" name="composer">
+          <option value="">All composers</option>
+          {% for g in by_composer %}<option value="{{ g.name | escape }}">{{ g.name }} ({{ g.size }})</option>{% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="filter-editor">Editor</label>
+        <select id="filter-editor" name="editor">
+          <option value="">All editors</option>
+          {% for g in by_editor %}<option value="{{ g.name | escape }}">{{ g.name }} ({{ g.size }})</option>{% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="filter-voices">Number of voices</label>
+        <select id="filter-voices" name="voices">
+          <option value="">Any</option>
+          {% for g in by_voices %}<option value="{{ g.name | escape }}">{{ g.name }} voices ({{ g.size }})</option>{% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="filter-corpus">Corpus</label>
+        <select id="filter-corpus" name="corpus">
+          <option value="">All corpora</option>
+          {% for g in by_corpus %}<option value="{{ g.name | escape }}">{{ g.name }} ({{ g.size }})</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="search-footer">
+      <p class="result-count" id="result-count" aria-live="polite">Showing <strong>{{ total }}</strong> of {{ total }} pieces</p>
+      <button type="button" class="btn" id="filter-reset">Clear filters</button>
+    </div>
+  </form>
+</section>
+
+<!-- ============ Catalog table ============ -->
+<section aria-label="Catalog of works">
+  <div class="panel table-wrap">
+    <table id="catalog" class="catalog-table">
+      <thead>
+        <tr>
+          <th scope="col"><button type="button" class="sort-btn" data-sort="title">Title <span class="sort-icon" aria-hidden="true">&#8597;</span></button></th>
+          <th scope="col"><button type="button" class="sort-btn" data-sort="composer">Composer <span class="sort-icon" aria-hidden="true">&#8597;</span></button></th>
+          <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="voices">Voices <span class="sort-icon" aria-hidden="true">&#8597;</span></button></th>
+          <th scope="col"><button type="button" class="sort-btn" data-sort="corpus">Corpus <span class="sort-icon" aria-hidden="true">&#8597;</span></button></th>
+          <th scope="col"><button type="button" class="sort-btn" data-sort="editor">Editor <span class="sort-icon" aria-hidden="true">&#8597;</span></button></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in works %}
+        {% assign slug = row.filename | split: '.' | first %}
+        <tr data-title="{{ row.title | escape }}" data-composer="{{ row.composer | escape }}" data-editor="{{ row.editor | escape }}"
+            data-voices="{{ row.voices | escape }}" data-corpus="{{ row.corpus | escape }}" data-filename="{{ row.filename | escape }}">
+          <td><a class="work-link" href="{{ site.baseurl }}/works/{{ slug }}/">{% if row.title and row.title != "" %}{{ row.title }}{% else %}<span class="muted">Untitled ({{ slug }})</span>{% endif %}</a></td>
+          <td>{{ row.composer }}</td>
+          <td class="num">{{ row.voices }}</td>
+          <td>{% if row.corpus and row.corpus != "" %}<span class="tag">{{ row.corpus }}</span>{% endif %}</td>
+          <td>{{ row.editor }}</td>
+        </tr>
+        {% endfor %}
+        <tr class="empty-row" hidden><td colspan="5" class="empty-state">No pieces match these filters.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script src="{{ site.baseurl }}/assets/js/catalog-filter.js"></script>

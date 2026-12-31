@@ -52,13 +52,21 @@ def main():
         if not page_id:
             page_id = f"work-{len(df)}"
 
+        fields = {
+            "composer": composer,
+            "title": title or f"Untitled ({page_id})",
+            "editor": editor,
+            "mei_file": mei_file,
+        }
+        # Pass every other CSV column (voices, corpus, and anything added
+        # later) straight through, so it is available as page.<column>.
+        for column in df.columns:
+            key = column.strip().lower().replace(" ", "_")
+            if key not in fields and key not in ("filename", "id"):
+                fields[key] = get_value(row, column)
+
         front_matter = "\n".join(
-            [
-                f"composer: {escape_yaml(composer)}",
-                f"title: {escape_yaml(title)}",
-                f"editor: {escape_yaml(editor)}",
-                f"mei_file: {escape_yaml(mei_file)}",
-            ]
+            f"{key}: {escape_yaml(value)}" for key, value in fields.items()
         )
 
         page_content = f"---\n{front_matter}\n---\n"

@@ -1,6 +1,29 @@
 title: MEI Music Archive
 description: Interactive catalog of encoded musical works
 
+# Used by the About page, citation text and footer.
+url: "https://richardfreedman.github.io"
+repository_url: "https://github.com/RichardFreedman/Edition-Platform"
+project_editor: "Richard Freedman"
+project_editor_inverted: "Freedman, Richard"
+project_year: "2026"
+
+# Pages in the top navigation, in order.
+nav:
+  - title: Catalog
+    url: /
+  - title: How to use
+    url: /help/
+  - title: About
+    url: /about/
+
+exclude:
+  - README.md
+  - scripts/
+  - Gemfile
+  - Gemfile.lock
+  - test_work.html
+
 collections:
   works:
     output: true
