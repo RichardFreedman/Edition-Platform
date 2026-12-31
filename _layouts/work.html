@@ -82,6 +82,25 @@ layout: default
 
 <!-- Verovio: renders MEI -> SVG in the browser -->
 <script src="https://www.verovio.org/javascript/latest/verovio-toolkit-wasm.js"></script>
+<script>
+  // Register for Verovio's "runtime ready" callback immediately after its
+  // script runs, before the other (slower) scripts below load. Recent
+  // Verovio builds no longer expose module.calledRun, so if we waited until
+  // the main script to attach onRuntimeInitialized, the runtime could already
+  // be initialized and the callback would never fire ("Loading notation…"
+  // forever). The poll is a safety net in case the callback is ever missed.
+  window.verovioReady = new Promise((resolve) => {
+    const mod = verovio.module;
+    if (mod.calledRun) return resolve(); // older Verovio builds
+    let poll;
+    const done = () => { clearInterval(poll); resolve(); };
+    mod.onRuntimeInitialized = done;
+    const started = Date.now();
+    poll = setInterval(() => {
+      if (mod._vrvToolkit_constructor && Date.now() - started > 1500) done();
+    }, 250);
+  });
+</script>
 
 <!-- html-midi-player: plays MIDI derived from the MEI, no server needed -->
 <script src="https://cdn.jsdelivr.net/combine/npm/tone@14.7.58,npm/@magenta/music@1.23.1/es6/core.js,npm/focus-visible@5,npm/html-midi-player@1.5.0"></script>
@@ -234,13 +253,10 @@ layout: default
     pdfButton.disabled = false;
   }
 
-  // The wasm runtime can finish initializing before this script runs
-  // (timing depends on network/cache speed), in which case
-  // onRuntimeInitialized would be assigned too late and never fire.
-  // Emscripten sets calledRun once the runtime is ready, so check it first.
-  if (verovio.module.calledRun) {
-    initVerovio();
-  } else {
-    verovio.module.onRuntimeInitialized = initVerovio;
-  }
+  // verovioReady is set up right after the Verovio script tag (see above).
+  window.verovioReady.then(initVerovio).catch((err) => {
+    console.error(err);
+    document.getElementById("notation").textContent =
+      "Sorry, the notation could not be loaded. Please reload the page, or download the MEI file above.";
+  });
 </script>
